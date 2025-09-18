@@ -1,0 +1,70 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            Int           @id @default(autoincrement())
+  name          String
+  email         String        @unique
+  passwordHash  String
+  createdAt     DateTime      @default(now())
+  savedItems    SavedItem[]
+  calculations  Calculation[]
+}
+
+model Supplier {
+  id        Int        @id @default(autoincrement())
+  name      String
+  phone     String
+  country   String
+  city      String      @default("Casablanca")
+  verified  Boolean    @default(false)
+  createdAt DateTime   @default(now())
+  products  Product[]
+  savedBy   SavedItem[]
+}
+
+model Product {
+  id         Int          @id @default(autoincrement())
+  name       String
+  category   String
+  priceRange String
+  moq        Int
+  leadTime   Int
+  createdAt  DateTime     @default(now())
+  supplierId Int
+  supplier   Supplier     @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  savedBy    SavedItem[]
+  calculations Calculation[]
+}
+
+model Calculation {
+  id        Int       @id @default(autoincrement())
+  userId    Int
+  productId Int?
+  cif       Float
+  duty      Float
+  vat       Float
+  total     Float
+  createdAt DateTime  @default(now())
+
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+}
+
+model SavedItem {
+  id          Int       @id @default(autoincrement())
+  userId      Int
+  productId   Int?
+  supplierId  Int?
+  createdAt   DateTime  @default(now())
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product  Product? @relation(fields: [productId], references: [id], onDelete: Cascade)
+  supplier Supplier? @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+}
